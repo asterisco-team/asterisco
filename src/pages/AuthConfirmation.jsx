@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { ExternalLink } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 
-const APP_LINK = "app-mobile://auth-callback"
+const APP_LINK = "whatsapp://send?text=Teste%20de%20deep%20link%20para%20o%20app%20Asterisco.%20https://asterisco-webapp.vercel.app"
 
 export default function AuthConfirmation() {
   const [status, setStatus] = useState("loading") // loading | confirmed | error
