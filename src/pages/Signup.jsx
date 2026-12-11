@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { format } from "date-fns"
 import {
   Asterisk,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
+import CountrySelect from "@/components/CountrySelect"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -22,29 +23,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { supabase } from "@/lib/supabase"
-
-const countryCodes = `
-AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
-CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
-GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
-KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ
-NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW
-`.trim().split(/\s+/)
-
-const regionNames = typeof Intl.DisplayNames === "function"
-  ? new Intl.DisplayNames(["en"], { type: "region" })
-  : null
-const countries = countryCodes
-  .map((code) => ({ code, name: regionNames?.of(code) || code }))
-  .sort((first, second) => first.name.localeCompare(second.name))
 
 const ageGroups = [
   { maxAge: 12, label: "Under 13" },
@@ -81,7 +60,7 @@ function getErrorMessage(error) {
 
 export default function Signup() {
   const [step, setStep] = useState("eligibility")
-  const [countryCode, setCountryCode] = useState("")
+  const [country, setCountry] = useState(null)
   const [birthDate, setBirthDate] = useState()
   const [username, setUsername] = useState("")
   const [email, setEmail] = useState("")
@@ -91,10 +70,6 @@ export default function Signup() {
   const [feedback, setFeedback] = useState(null)
   const [complete, setComplete] = useState(false)
 
-  const country = useMemo(
-    () => countries.find((item) => item.code === countryCode),
-    [countryCode]
-  )
   const ageGroup = getAgeGroup(birthDate)
 
   function continueToAccount(event) {
@@ -173,17 +148,6 @@ export default function Signup() {
 
   return (
     <main className="min-h-svh bg-white text-[#202522]">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
-        <a aria-label="Asterisco home" className="inline-flex items-center gap-2" href="/">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-[#3ecf8e] text-[#073b24]">
-            <Asterisk aria-hidden="true" className="size-6" strokeWidth={2.5} />
-          </span>
-          <span className="text-[17px] font-semibold tracking-[-0.04em]">asterisco</span>
-        </a>
-        <span className="text-xs text-[#737b75] sm:text-sm">
-          A space for the things you love.
-        </span>
-      </header>
 
       <section className="mx-auto flex w-full max-w-[500px] flex-col px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
         {complete ? (
@@ -213,43 +177,29 @@ export default function Signup() {
         ) : (
           <>
             <div className="mb-8">
-              <div className="mb-5 flex items-center gap-2 text-xs font-medium text-[#737b75]">
+              <h1 className="text-3xl font-semibold tracking-[-0.05em] sm:text-[38px] text-center">
+                {step === "eligibility" ? "Join Asterisco" : "Create your account"}
+              </h1>
+              <p className="mt-2 text-sm leading-6 text-[#737b75] text-center">
+                {step === "eligibility"
+                  ? "A place to share and enjoy multimedia."
+                  : "Choose a username and sign-in details."}
+              </p>
+
+              <div className="mb-5 mt-5 flex justify-center gap-2 text-xs font-medium text-[#737b75]">
                 <span className={`size-2 rounded-full ${step === "eligibility" ? "bg-[#16803c]" : "bg-[#3ecf8e]"}`} />
                 <span className={step === "eligibility" ? "text-[#16803c]" : ""}>Your details</span>
                 <span aria-hidden="true" className="mx-1 h-px w-8 bg-[#e3e8e4]" />
                 <span className={`size-2 rounded-full ${step === "account" ? "bg-[#16803c]" : "bg-[#d6ddd8]"}`} />
                 <span className={step === "account" ? "text-[#16803c]" : ""}>Your account</span>
               </div>
-              <h1 className="text-3xl font-semibold tracking-[-0.05em] sm:text-[38px]">
-                {step === "eligibility" ? "Join Asterisco" : "Create your account"}
-              </h1>
-              <p className="mt-2 text-sm leading-6 text-[#737b75]">
-                {step === "eligibility"
-                  ? "A place to share and enjoy multimedia, together."
-                  : "Choose a username and sign-in details."}
-              </p>
             </div>
 
             {step === "eligibility" ? (
               <form className="space-y-6" onSubmit={continueToAccount}>
                 <div className="space-y-2">
                   <Label className="text-[13px] font-medium" htmlFor="country">Country of residence</Label>
-                  <Select onValueChange={setCountryCode} value={countryCode}>
-                    <SelectTrigger
-                      aria-label="Country of residence"
-                      className="h-12 w-full rounded-xl border-[#dfe5e1] px-3 text-sm shadow-none focus-visible:border-[#3ecf8e] focus-visible:ring-[#3ecf8e]/25"
-                      id="country"
-                    >
-                      <SelectValue placeholder="Select your country" />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-72">
-                      {countries.map((item) => (
-                        <SelectItem key={item.code} value={item.code}>
-                          {item.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <CountrySelect country={country} onCountryChange={setCountry} />
                 </div>
 
                 <div className="space-y-2">
@@ -258,9 +208,8 @@ export default function Signup() {
                     <PopoverTrigger asChild>
                       <Button
                         aria-label="Choose your date of birth"
-                        className={`h-12 w-full justify-start rounded-xl border border-[#dfe5e1] bg-white px-3 text-left text-sm font-normal shadow-none hover:bg-[#fafcfb] ${
-                          birthDate ? "text-[#202522]" : "text-[#8b938e]"
-                        }`}
+                        className={`h-[48px] min-h-[48px] box-border w-full justify-start rounded-xl border border-[#dfe5e1] bg-white px-3 text-left text-sm font-normal shadow-none hover:bg-[#fafcfb] ${birthDate ? "text-[#202522]" : "text-[#8b938e]"
+                          }`}
                         type="button"
                         variant="outline"
                       >
@@ -280,7 +229,7 @@ export default function Signup() {
                       />
                     </PopoverContent>
                   </Popover>
-                  <p className="text-xs leading-5 text-[#858d88]">
+                  <p className="text-xs leading-5 text-[#858d88] text-center">
                     We use your age to enable multimedia features.
                   </p>
                 </div>
@@ -309,7 +258,7 @@ export default function Signup() {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-[#737b75]">
-                    {country?.name} · Based on your entry; age is not verified.
+                    {country?.name} · Based on your entry.
                   </p>
                 </div>
 
@@ -417,7 +366,10 @@ export default function Signup() {
             )}
 
             <p className="mt-8 text-center text-xs leading-5 text-[#858d88]">
-              By creating an account, you agree to use Asterisco respectfully.
+              By continuing, you agree to our{" "}
+              <a className="underline hover:text-[#16803c]" href="/terms-of-use">Terms of Use</a>
+              {" "}and{" "}
+              <a className="underline hover:text-[#16803c]" href="/privacy-policy">Privacy Policy</a>.
             </p>
           </>
         )}

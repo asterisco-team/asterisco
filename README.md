@@ -2,6 +2,25 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Country selector
+
+The signup country selector loads YouTube-supported regions through the `youtube-countries` Supabase Edge Function. Keep `YOUTUBE_API_KEY` only as a Supabase secret; never add the YouTube API key to a frontend environment file.
+
+## CI/CD
+
+The GitHub Actions workflow runs ESLint and a production build for pull requests
+and pushes to `main`. A push to `main` also deploys the application to the
+production Vercel project after those checks pass.
+
+Configure these repository secrets before enabling production deployment:
+
+- `VERCEL_TOKEN`: a Vercel account token with permission to deploy the project.
+- `VERCEL_ORG_ID`: the Vercel organization or team ID.
+- `VERCEL_PROJECT_ID`: the Vercel project ID for `asterisco-webapp`.
+
+The deploy job is intentionally restricted to pushes on `main`; pull requests
+run only the CI checks.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

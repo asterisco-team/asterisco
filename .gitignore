@@ -39,3 +39,6 @@ dist-ssr
 # Windows
 Thumbs.db
 Desktop.ini
+
+# External services
+supabase/*
