@@ -9,20 +9,18 @@ export default function ResetPassword() {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [hasSession, setHasSession] = useState(false)
-  const [checkingSession, setCheckingSession] = useState(true)
+  const [checkingSession, setCheckingSession] = useState(Boolean(supabase))
   const [submitting, setSubmitting] = useState(false)
-  const [feedback, setFeedback] = useState(null)
+  const [feedback, setFeedback] = useState(() => supabase ? null : {
+    type: "error",
+    message: "Password reset is not configured. Please try again later.",
+  })
 
   useEffect(() => {
     document.title = "Reset your password | Asterisco"
     let active = true
 
     if (!supabase) {
-      setFeedback({
-        type: "error",
-        message: "Password reset is not configured. Please try again later.",
-      })
-      setCheckingSession(false)
       return () => {
         active = false
       }

@@ -16,13 +16,8 @@ const EXTRA_COUNTRIES = [
 export default function CountrySelect({ country: selectedCountry, onCountryChange }) {
   const [loading, setLoading] = useState(true)
   const [countries, setCountries] = useState([])
-  const [country, setCountry] = useState(selectedCountry ?? null)
   const [error, setError] = useState("")
   const [retryCount, setRetryCount] = useState(0)
-
-  useEffect(() => {
-    setCountry(selectedCountry ?? null)
-  }, [selectedCountry])
 
   useEffect(() => {
     let active = true
@@ -74,7 +69,6 @@ export default function CountrySelect({ country: selectedCountry, onCountryChang
 
   function handleChange(code) {
     const nextCountry = countries.find((item) => item.code === code) ?? null
-    setCountry(nextCountry)
     onCountryChange(nextCountry)
   }
 
@@ -83,7 +77,7 @@ export default function CountrySelect({ country: selectedCountry, onCountryChang
       <Select
         disabled={loading || Boolean(error)}
         onValueChange={handleChange}
-        value={country?.code ?? ""}
+        value={selectedCountry?.code ?? ""}
       >
         <SelectTrigger
           aria-label="Country of residence"
