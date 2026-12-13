@@ -1,20 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "src/main.jsx",
-    "src/App.jsx"
-  ],
-  "project": [
-    "src/**/*.{js,jsx}"
-  ],
-  "ignore": [
-    "dist/**",
-    "node_modules/**",
-    "src/components/ui/**"
-  ],
-  "ignoreDependencies": [
-    "@types/*",
-    "@fontsource-variable/geist",
-    "tw-animate-css"
-  ]
+  "entry": ["src/main.jsx", "src/App.jsx"],
+  "project": ["src/**/*.{js,jsx}"],
+  "ignore": ["src/components/ui/**", "src/lib/utils.js", "src/version.js"],
+  "ignoreDependencies": ["@fontsource-variable/geist", "tw-animate-css", "cmdk", "shadcn", "tailwindcss"]
 }
