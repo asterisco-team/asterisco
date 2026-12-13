@@ -1,4 +1,4 @@
-Versão atual: 0.0.2
+Versão atual: 0.0.3
 
 # React + Vite
 
