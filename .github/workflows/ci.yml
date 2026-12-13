@@ -1,4 +1,6 @@
-name: CI/CD - Check and Deploy
+# ci.yml - CI/CD: impede deploy quebrado para producao
+# Nao mexer sem pensar. Este arquivo e o do Zip 1, mantido igual.
+name: CI
 
 on:
   push:
@@ -6,24 +8,17 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: read
-
-concurrency:
-  group: web-register-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '20'
           cache: 'yarn'
 
       - name: Install dependencies
@@ -32,28 +27,11 @@ jobs:
       - name: Lint
         run: yarn lint
 
+      - name: Depcheck (dependencias nao usadas)
+        run: yarn depcheck
+
+      - name: Knip (codigo morto)
+        run: yarn knip
+
       - name: Build
         run: yarn build
-
-  deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: check
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: https://asterisco-webapp.vercel.app
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Deploy to Vercel
-        uses: amondnet/vercel-action@v25
-        with:
-          vercel-version: latest
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          vercel-args: --prod
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          github-comment: false
-          working-directory: ./

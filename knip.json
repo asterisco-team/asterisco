@@ -1,24 +1,20 @@
 {
-    "$schema": "https://unpkg.com/knip@latest/schema.json",
-    "entry": [
-        "src/main.jsx",
-        "vite.config.js",
-        "tailwindcss.config.js",
-        "postcss.config.js",
-        "eslint.config.js"
-    ],
-    "project": ["src/**/*.jsx", "src/**/*.js"],
-    "ignore": [
-        "src/components/ui/**",
-        "src/lib/utils.jsx",
-        "src/main.jsx"
-    ],
-    "ignoreDependencies": [
-        "tailwindcss",
-        "postcss",
-        "autoprefixer",
-        "vite",
-        "@vitejs/plugin-react",
-        "eslint"
-    ]
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.jsx",
+    "src/App.jsx"
+  ],
+  "project": [
+    "src/**/*.{js,jsx}"
+  ],
+  "ignore": [
+    "dist/**",
+    "node_modules/**",
+    "src/components/ui/**"
+  ],
+  "ignoreDependencies": [
+    "@types/*",
+    "@fontsource-variable/geist",
+    "tw-animate-css"
+  ]
 }

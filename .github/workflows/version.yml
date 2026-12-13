@@ -1,0 +1,54 @@
+# Automacao inteligente de versao
+name: Auto Version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      reset:
+        description: 'Escreve true para resetar para 0.0.0'
+        required: false
+        default: 'false'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-register-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: "!contains(github.event.head_commit.message, '[skip version]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configurar Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+      - name: Reset manual
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.reset == 'true'
+        run: python scripts/bump_version.py --reset
+      - name: Bump automatico pelo DIFF
+        if: github.event_name == 'push'
+        run: python scripts/bump_version.py
+      - name: Commit + Tag
+        run: |
+          NEW_VER=$(python -c "import json; print(json.load(open('package.json'))['version'])")
+          echo "Nova versao: $NEW_VER"
+          git add package.json README.md src/version.js || true
+          git diff --cached --quiet || git commit -m "chore: bump version to $NEW_VER [skip version]"
+          git tag -f "v$NEW_VER"
+          git push origin main --tags || git push origin main
+          git push origin "v$NEW_VER" --force || true

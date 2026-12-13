@@ -1,0 +1,14 @@
+{
+  "mode": "inteligente - baseado no DIFF, nao na mensagem de commit",
+  "script": "scripts/bump_version.py (Python)",
+  "tu_escreves_commit_como_quiseres": true,
+  "commits_sempre_em": "en-US",
+  "regras": {
+    "reset": "[reset-version] no commit OU reset=true no Actions -> 0.0.0",
+    "major": "Apagaste arquivo em src/ OU removeste um export OU subiste versao maior de dependencia",
+    "minor": "Criaste arquivo novo em src/ OU adicionaste export novo OU adicionaste dependencia nova",
+    "patch": "So mudaste linhas dentro de arquivos que ja existiam"
+  },
+  "anti_loop": "Commits com [skip version] nao geram novo bump",
+  "nota": "ci.yml (CI/CD) e version.yml (versao) sao arquivos separados e coexistem em .github/workflows/"
+}

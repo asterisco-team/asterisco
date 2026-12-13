@@ -1,0 +1,29 @@
+{
+  "lang": "en-US",
+  "rules": {
+    "type-enum": [
+      2,
+      "always",
+      [
+        "feat",
+        "fix",
+        "chore",
+        "docs",
+        "style",
+        "refactor",
+        "test"
+      ]
+    ],
+    "subject-max-length": [
+      2,
+      "always",
+      72
+    ],
+    "subject-case": [
+      2,
+      "always",
+      "lower-case"
+    ]
+  },
+  "note": "Commits always in en-US. See scripts/commit_helper.py"
+}

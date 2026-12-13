@@ -1,0 +1,21 @@
+{
+  "ignores": [
+    "@types/*",
+    "eslint",
+    "eslint-*",
+    "prettier",
+    "vite",
+    "@vitejs/*",
+    "tailwindcss",
+    "depcheck",
+    "knip",
+    "shadcn",
+    "@fontsource-variable/geist",
+    "tw-animate-css"
+  ],
+  "ignorePatterns": [
+    "dist",
+    "build",
+    "node_modules"
+  ]
+}

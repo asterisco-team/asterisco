@@ -1,0 +1,3 @@
+#!/bin/sh
+# .githooks/prepare-commit-msg - HEURISTIC, ALWAYS en-US, ALWAYS SUGGESTION
+python scripts/commit_helper.py "$1"

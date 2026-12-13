@@ -1,0 +1,8 @@
+# .gitattributes - Linguist: distingue JSX de JS Vanilla, mostra JSON/YML, ignora lock
+*.jsx linguist-language=JavaScript
+*.js linguist-language=JavaScript
+*.json linguist-language=JSON
+*.yml linguist-language=YAML
+*.yaml linguist-language=YAML
+yarn.lock linguist-generated=true
+package-lock.json linguist-generated=true
