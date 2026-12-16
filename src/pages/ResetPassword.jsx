@@ -120,7 +120,7 @@ export default function ResetPassword() {
           <h1 className="text-3xl font-semibold tracking-[-0.05em] sm:text-[38px]">
             {hasSession ? "Set a new password" : "Reset your password"}
           </h1>
-          <p className="mt-2 text-sm leading-6 text-[#737b75]">
+          <p className="mt-2 text-base leading-7 text-[#737b75]">
             {hasSession
               ? "Choose a new password for your Asterisco account."
               : "Enter your email and we’ll send you a password reset link."}
@@ -128,7 +128,7 @@ export default function ResetPassword() {
         </header>
 
         {checkingSession ? (
-          <p aria-live="polite" className="text-center text-sm text-[#737b75]">
+          <p aria-live="polite" className="text-center text-base text-[#737b75]">
             Checking your reset link...
           </p>
         ) : hasSession ? (
@@ -162,7 +162,7 @@ export default function ResetPassword() {
             {feedback ? (
               <p
                 aria-live="polite"
-                className={`text-sm ${feedback.type === "success" ? "text-[#176b36]" : "text-[#b42318]"}`}
+                className={`text-base ${feedback.type === "success" ? "text-[#176b36]" : "text-[#b42318]"}`}
                 role={feedback.type === "error" ? "alert" : "status"}
               >
                 {feedback.message}
@@ -194,7 +194,7 @@ export default function ResetPassword() {
             {feedback ? (
               <p
                 aria-live="polite"
-                className={`text-sm ${feedback.type === "success" ? "text-[#176b36]" : "text-[#b42318]"}`}
+                className={`text-base ${feedback.type === "success" ? "text-[#176b36]" : "text-[#b42318]"}`}
                 role={feedback.type === "error" ? "alert" : "status"}
               >
                 {feedback.message}

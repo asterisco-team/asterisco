@@ -62,7 +62,7 @@ export default function AuthConfirmation() {
         {status === "loading" && (
           <>
             <h1 className="text-[28px] font-semibold tracking-[-0.055em]">Confirming your account</h1>
-            <p className="page-description mt-2 text-sm leading-6 text-[#737b75] dark:text-[#a3ada6]">
+            <p className="page-description mt-2 text-base leading-7 text-[#737b75] dark:text-[#a3ada6]">
               Please wait while we verify your confirmation link.
             </p>
           </>
@@ -71,7 +71,7 @@ export default function AuthConfirmation() {
         {status === "confirmed" && (
           <>
             <h1 className="text-[28px] font-semibold tracking-[-0.055em]">Email confirmed</h1>
-            <p className="page-description mt-2 text-sm leading-6 text-[#737b75] dark:text-[#a3ada6]">
+            <p className="page-description mt-2 text-base leading-7 text-[#737b75] dark:text-[#a3ada6]">
               Your asterisco account is confirmed. Redirecting you to the app in {countdown}s...
             </p>
           </>
@@ -80,13 +80,13 @@ export default function AuthConfirmation() {
         {status === "error" && (
           <>
             <h1 className="text-[28px] font-semibold tracking-[-0.055em]">Confirmation not completed</h1>
-            <p className="page-description mt-2 text-sm leading-6 text-[#737b75] dark:text-[#a3ada6]">
+            <p className="page-description mt-2 text-base leading-7 text-[#737b75] dark:text-[#a3ada6]">
               This link expired or was used.
             </p>
           </>
         )}
 
-        <p className="page-description mt-6 text-xs leading-6 text-[#737b75] dark:text-[#a3ada6] sm:text-sm">
+        <p className="page-description mt-6 text-sm leading-6 text-[#737b75] dark:text-[#a3ada6]">
           Redirect stuck? Refresh or{" "}
           <a
             className="inline-flex items-center font-medium text-[#16803c] hover:underline dark:text-[#8bd4a8]"

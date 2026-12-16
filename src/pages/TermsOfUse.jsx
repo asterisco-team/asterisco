@@ -9,6 +9,7 @@ const sections = [
     title: "2. Your account",
     paragraphs: [
       "You are responsible for providing accurate signup information, keeping your sign-in credentials secure, and activity carried out through your account. Notify us if you believe your account has been accessed without authorization.",
+      "You must be at least 13 years old to create an account. Users aged 13–15 may use Chat and Rooms only after parental permission is recorded in the Safety Center, and may interact only with approved contacts. The guardian email-code flow does not independently verify age or legal guardianship.",
       "You may not impersonate another person, use a username or account to mislead others, or use Asterisco in violation of applicable law.",
     ],
   },
@@ -24,6 +25,7 @@ const sections = [
     paragraphs: [
       "The multimedia experience is intended to use YouTube content and the YouTube Player. YouTube videos are provided by YouTube and their respective creators, not hosted by Asterisco. Videos, trademarks, and other materials remain subject to the rights of their respective owners.",
       "When you use YouTube playback through Asterisco, your use is also subject to the YouTube Terms of Service and Google Privacy Policy. YouTube controls its player, content availability, advertisements, and service features. Videos may be unavailable, removed, restricted, or changed without notice.",
+      "By accessing or using any Asterisco feature that uses YouTube API Services, you agree to be bound by the YouTube Terms of Service, in addition to these Terms of Use.",
       "Do not download, copy, redistribute, or otherwise use YouTube content except as permitted by YouTube's terms and applicable rights.",
     ],
     links: [
@@ -74,8 +76,8 @@ export default function TermsOfUse() {
         <h1 className="mt-6 text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">
           Terms of Use
         </h1>
-        <p className="mt-2 text-sm text-[#737b75]">Last updated: December 10, 2026</p>
-        <p className="mt-6 leading-7 text-[#59635d]">
+        <p className="mt-2 text-sm text-[#737b75]">Last updated: December 15, 2026</p>
+        <p className="mt-6 text-base leading-7 text-[#59635d]">
           These Terms of Use apply when you access or use Asterisco. By creating
           an account or using the service, you agree to these Terms. If you do
           not agree, do not use Asterisco.
@@ -86,10 +88,10 @@ export default function TermsOfUse() {
             <section className="space-y-3" key={title}>
               <h2 className="text-lg font-semibold">{title}</h2>
               {paragraphs.map((paragraph) => (
-                <p className="leading-7 text-[#59635d]" key={paragraph}>{paragraph}</p>
+                <p className="text-base leading-7 text-[#59635d]" key={paragraph}>{paragraph}</p>
               ))}
               {links ? (
-                <ul className="list-inside list-disc space-y-1 text-sm">
+                <ul className="list-inside list-disc space-y-2 text-base">
                   {links.map(({ label, href }) => (
                     <li key={href}>
                       <a className="text-[#16803c] hover:underline" href={href} rel="noreferrer" target="_blank">
@@ -105,9 +107,11 @@ export default function TermsOfUse() {
 
         <section className="mt-8 space-y-3">
           <h2 className="text-lg font-semibold">10. Contact</h2>
-          <p className="leading-7 text-[#59635d]">
-            Before public release, Asterisco must add its official contact email
-            and identify the legal entity responsible for the service here.
+          <p className="text-base leading-7 text-[#59635d]">
+            For legal matters, email <a className="text-[#16803c] hover:underline" href="mailto:legal-aster@tenzsoft.app">legal-aster@tenzsoft.app</a>.
+            {" "}For support, email <a className="text-[#16803c] hover:underline" href="mailto:support-aster@tenzsoft.app">support-aster@tenzsoft.app</a>.
+            {" "}The legal entity responsible for Asterisco and its country of
+            establishment will be identified here before public release.
           </p>
         </section>
       </article>

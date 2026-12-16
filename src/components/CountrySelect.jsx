@@ -81,7 +81,7 @@ export default function CountrySelect({ country: selectedCountry, onCountryChang
       >
         <SelectTrigger
           aria-label="Country of residence"
-          className="h-[48px] min-h-[48px] box-border w-full rounded-xl border border-[#dfe5e1] bg-white px-3 text-sm shadow-none focus-visible:border-[#3ecf8e] focus-visible:ring-[#3ecf8e]/25"
+          className="h-[48px] min-h-[48px] box-border w-full rounded-xl border border-[#dfe5e1] bg-white px-3 text-base shadow-none focus-visible:border-[#3ecf8e] focus-visible:ring-[#3ecf8e]/25"
           id="country"
         >
           <SelectValue placeholder="Select your country" />
