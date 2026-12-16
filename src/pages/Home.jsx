@@ -147,7 +147,7 @@ export default function Home() {
 
       <section className="overflow-hidden px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
         <div className="mx-auto max-w-5xl text-center">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-[#16803c]">
+          <p className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-[#16803c]">
             A social multimedia space
           </p>
           <h1 className="text-[clamp(2.7rem,8vw,6.2rem)] font-semibold leading-[0.95] tracking-[-0.07em] text-[#202522]">
@@ -189,13 +189,13 @@ export default function Home() {
       >
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#16803c]">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#16803c]">
               Made for shared moments
             </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
               See most multimedia features on the app
             </h2>
-            <p className="mt-5 leading-7 text-[#737b75]">
+            <p className="mt-5 text-base leading-7 text-[#737b75]">
               Asterisco is designed around shared playback and the media formats
               that make every conversation more expressive.
             </p>
@@ -216,7 +216,7 @@ export default function Home() {
                   <Icon aria-hidden="true" className="size-6" />
                 </span>
                 <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#737b75]">{description}</p>
+                <p className="mt-2 text-base leading-7 text-[#737b75]">{description}</p>
               </article>
             ))}
           </div>
@@ -228,13 +228,13 @@ export default function Home() {
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
             <div>
               <Logo />
-              <p className="mt-3 max-w-xs text-sm leading-6 text-[#737b75]">
+              <p className="mt-3 max-w-xs text-base leading-7 text-[#737b75]">
                 A social multimedia space for sharing moments with friends.
               </p>
             </div>
 
             {footerGroups.map((group, index) => (
-              <ul className="space-y-3 text-sm" key={group[0]}>
+              <ul className="space-y-3 text-base" key={group[0]}>
                 {group.map((item) => (
                   <li key={item}>
                     <a
@@ -249,7 +249,7 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="mt-10 flex flex-col gap-5 border-t border-[#e5eae7] pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-5 border-t border-[#e5eae7] pt-6 text-base sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[#737b75]">
               © Asterisco 2026 · TenzSoft, LLC. All rights reserved.
             </p>

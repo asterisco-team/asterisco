@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CalendarDays,
   Check,
+  ExternalLink,
   Eye,
   EyeOff,
   LoaderCircle,
@@ -15,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import CountrySelect from "@/components/CountrySelect"
+import PrivacyPreferencesDialog from "@/components/PrivacyPreferencesDialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -23,42 +25,16 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { supabase } from "@/lib/supabase"
-
-const ageGroups = [
-  { maxAge: 12, label: "Under 13" },
-  { maxAge: 15, label: "13–15" },
-  { maxAge: 17, label: "16–17" },
-  { maxAge: Infinity, label: "18+" },
-]
-
-function getAgeGroup(dateOfBirth) {
-  if (!(dateOfBirth instanceof Date) || Number.isNaN(dateOfBirth.getTime())) return null
-  const today = new Date()
-  if (dateOfBirth > today) return null
-
-  let age = today.getFullYear() - dateOfBirth.getFullYear()
-  if (
-    today.getMonth() < dateOfBirth.getMonth()
-    || (today.getMonth() === dateOfBirth.getMonth() && today.getDate() < dateOfBirth.getDate())
-  ) age -= 1
-
-  return ageGroups.find((group) => age <= group.maxAge)?.label ?? null
-}
-
-function formatLocalDate(date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-")
-}
+import { formatLocalDate, getPreliminaryAgeGroup } from "@/lib/preliminaryAge"
 
 function getErrorMessage(error) {
   return error instanceof Error ? error.message : "We couldn't create your account. Please try again."
 }
 
 export default function Signup() {
-  const [step, setStep] = useState("eligibility")
+  const [step, setStep] = useState("consent")
+  const [policyAccepted, setPolicyAccepted] = useState(false)
+  const [policyAcceptedAt, setPolicyAcceptedAt] = useState("")
   const [country, setCountry] = useState(null)
   const [birthDate, setBirthDate] = useState()
   const [username, setUsername] = useState("")
@@ -69,7 +45,14 @@ export default function Signup() {
   const [feedback, setFeedback] = useState(null)
   const [complete, setComplete] = useState(false)
 
-  const ageGroup = getAgeGroup(birthDate)
+  const ageGroup = getPreliminaryAgeGroup(birthDate)
+
+  function continueToEligibility(event) {
+    event.preventDefault()
+    if (!policyAccepted) return
+    setPolicyAcceptedAt(new Date().toISOString())
+    setStep("eligibility")
+  }
 
   function continueToAccount(event) {
     event.preventDefault()
@@ -80,6 +63,13 @@ export default function Signup() {
       })
       return
     }
+    if (ageGroup === "Under 13") {
+      setFeedback({
+        type: "error",
+        message: "You must be at least 13 years old to create an account.",
+      })
+      return
+    }
     setFeedback(null)
     setStep("account")
   }
@@ -87,6 +77,17 @@ export default function Signup() {
   async function createAccount(event) {
     event.preventDefault()
     setFeedback(null)
+
+    if (!country || !ageGroup || ageGroup === "Under 13") {
+      setFeedback({
+        type: "error",
+        message: ageGroup === "Under 13"
+          ? "You must be at least 13 years old to create an account."
+          : "Choose your country and a valid date of birth to continue.",
+      })
+      setStep("eligibility")
+      return
+    }
 
     if (!supabase) {
       setFeedback({
@@ -126,6 +127,10 @@ export default function Signup() {
             username: cleanUsername,
             country_code: country.code,
             birth_date: formatLocalDate(birthDate),
+            privacy_policy_version: "2026-12-15",
+            privacy_policy_accepted_at: policyAcceptedAt,
+            terms_version: "2026-12-15",
+            terms_accepted_at: policyAcceptedAt,
           },
         },
       })
@@ -157,7 +162,7 @@ export default function Signup() {
             <h1 className="text-3xl font-semibold tracking-[-0.05em] sm:text-4xl">
               You&apos;re almost there.
             </h1>
-            <p className="mt-3 text-sm leading-6 text-[#737b75]">
+            <p className="mt-3 text-base leading-7 text-[#737b75]">
               {feedback?.message}
             </p>
             {feedback?.type === "error" ? (
@@ -173,19 +178,65 @@ export default function Signup() {
               </Button>
             ) : null}
           </div>
+        ) : step === "consent" ? (
+          <form className="space-y-6" onSubmit={continueToEligibility}>
+            <div className="space-y-3">
+              <h1 className="text-center text-3xl font-semibold tracking-[-0.05em] sm:text-[38px]">
+                Before you join
+              </h1>
+              <p className="text-center text-base leading-7 text-[#737b75]">
+                Review how Asterisco handles information and the terms that apply to the app, including its YouTube features.
+              </p>
+            </div>
+
+            <div className="space-y-3 text-center text-base">
+              <a className="font-medium text-[#16803c] underline" href="/privacy-policy">
+                Privacy Policy
+              </a>
+              <span aria-hidden="true" className="px-2 text-[#737b75]">·</span>
+              <a className="font-medium text-[#16803c] underline" href="/terms-of-use">
+                Terms of Use
+              </a>
+            </div>
+
+            <label className="flex items-start gap-3 rounded-xl border border-[#e3e8e4] p-4 text-base leading-7 text-[#59635d]">
+              <input
+                checked={policyAccepted}
+                className="mt-1 size-4 accent-[#16803c]"
+                onChange={(event) => setPolicyAccepted(event.target.checked)}
+                required
+                type="checkbox"
+              />
+              <span>
+                I have read and agree to the{" "}
+                <a className="font-medium underline" href="/privacy-policy">Privacy Policy</a>
+                {" "}and{" "}
+                <a className="font-medium underline" href="/terms-of-use">Terms of Use</a>.
+              </span>
+            </label>
+
+            <Button
+              className="h-12 w-full rounded-xl bg-[#3ecf8e] text-sm font-semibold text-[#073b24] shadow-none hover:bg-[#32bd80]"
+              disabled={!policyAccepted}
+              type="submit"
+            >
+              Agree and continue
+              <ArrowRight aria-hidden="true" className="ml-2 size-4" />
+            </Button>
+          </form>
         ) : (
           <>
             <div className="mb-8">
               <h1 className="text-3xl font-semibold tracking-[-0.05em] sm:text-[38px] text-center">
                 {step === "eligibility" ? "Join Asterisco" : "Create your account"}
               </h1>
-              <p className="mt-2 text-sm leading-6 text-[#737b75] text-center">
+              <p className="mt-2 text-base leading-7 text-[#737b75] text-center">
                 {step === "eligibility"
                   ? "A place to share and enjoy multimedia."
                   : "Choose a username and sign-in details."}
               </p>
 
-              <div className="mb-5 mt-5 flex justify-center gap-2 text-xs font-medium text-[#737b75]">
+              <div className="mb-5 mt-5 flex justify-center gap-2 text-sm font-medium text-[#737b75]">
                 <span className={`size-2 rounded-full ${step === "eligibility" ? "bg-[#16803c]" : "bg-[#3ecf8e]"}`} />
                 <span className={step === "eligibility" ? "text-[#16803c]" : ""}>Your details</span>
                 <span aria-hidden="true" className="mx-1 h-px w-8 bg-[#e3e8e4]" />
@@ -228,8 +279,8 @@ export default function Signup() {
                       />
                     </PopoverContent>
                   </Popover>
-                  <p className="text-xs leading-5 text-[#858d88] text-center">
-                    We use your age to enable multimedia features.
+                  <p className="text-sm leading-6 text-[#858d88] text-center">
+                    This shows a preliminary age group; it does not verify your age or parental consent.
                   </p>
                 </div>
 
@@ -250,13 +301,13 @@ export default function Signup() {
             ) : (
               <form className="space-y-5" onSubmit={createAccount}>
                 <div className="rounded-xl bg-[#f5f8f6] px-4 py-3">
-                  <div className="flex items-center justify-between gap-3 text-sm">
+                  <div className="flex items-center justify-between gap-3 text-base">
                     <span className="font-medium text-[#303833]">Preliminary age group</span>
-                    <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#16803c]">
+                    <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-[#16803c]">
                       {ageGroup}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#737b75]">
+                  <p className="mt-1 text-sm text-[#737b75]">
                     {country?.name} · Based on your entry.
                   </p>
                 </div>
@@ -277,7 +328,7 @@ export default function Signup() {
                       value={username}
                     />
                   </div>
-                  <p className="text-xs text-[#858d88]">Usernames are unique, ignoring letter case.</p>
+                  <p className="text-sm text-[#858d88]">Usernames are unique, ignoring letter case.</p>
                 </div>
 
                 <div className="space-y-2">
@@ -324,7 +375,7 @@ export default function Signup() {
                         : <Eye aria-hidden="true" className="size-4" />}
                     </button>
                   </div>
-                  <p className="text-xs text-[#858d88]">Use at least 8 characters.</p>
+                  <p className="text-sm text-[#858d88]">Use at least 8 characters.</p>
                 </div>
 
                 {feedback ? (
@@ -364,7 +415,20 @@ export default function Signup() {
               </form>
             )}
 
-            <p className="mt-8 text-center text-xs leading-5 text-[#858d88]">
+            {step !== "consent" ? (
+              <p className="text-center text-base leading-7 text-[#737b75]">
+                Having trouble signing up?{" "}
+                <a
+                  className="font-medium text-[#16803c] underline hover:text-[#126d34]"
+                  href="mailto:support-aster@tenzsoft.app?subject=Account%20creation%20help"
+                >
+                  Contact support
+                </a>
+                .
+              </p>
+            ) : null}
+
+            <p className="mt-8 text-center text-base leading-7 text-[#737b75]">
               By continuing, you agree to our{" "}
               <a className="underline hover:text-[#16803c]" href="/terms-of-use">Terms of Use</a>
               {" "}and{" "}
@@ -372,6 +436,20 @@ export default function Signup() {
             </p>
           </>
         )}
+
+        {!complete && step === "consent" ? <PrivacyPreferencesDialog /> : null}
+        {!complete && step !== "consent" ? (
+          <p className="mt-6 text-center text-base leading-7 text-[#737b75]">
+            Already have an account?{" "}
+            <a
+              className="inline-flex items-center gap-1 font-medium text-[#16803c] underline hover:text-[#126d34]"
+              href="asterisco://Login"
+            >
+              Go
+              <ExternalLink aria-hidden="true" className="size-4" />
+            </a>
+          </p>
+        ) : null}
       </section>
     </main>
   )
