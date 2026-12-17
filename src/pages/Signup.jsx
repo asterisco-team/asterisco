@@ -5,9 +5,11 @@ import {
   ArrowRight,
   CalendarDays,
   Check,
+  ChevronDown,
   ExternalLink,
   Eye,
   EyeOff,
+  Info,
   LoaderCircle,
   LockKeyhole,
   Mail,
@@ -16,7 +18,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import CountrySelect from "@/components/CountrySelect"
-import PrivacyPreferencesDialog from "@/components/PrivacyPreferencesDialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -29,6 +30,27 @@ import { formatLocalDate, getPreliminaryAgeGroup } from "@/lib/preliminaryAge"
 
 function getErrorMessage(error) {
   return error instanceof Error ? error.message : "We couldn't create your account. Please try again."
+}
+
+function PrivacyChoicesIcon() {
+  return (
+    <svg aria-hidden="true" className="h-5 w-10" fill="none" viewBox="0 0 30 14">
+      <path
+        clipRule="evenodd"
+        d="M22.6 0H7.4a7 7 0 0 0 0 14h15.2a7 7 0 0 0 0-14ZM1.6 7a5.8 5.8 0 0 1 5.8-5.8h9.9l-3.1 11.6H7.4A5.8 5.8 0 0 1 1.6 7Z"
+        fill="#0066FF"
+        fillRule="evenodd"
+      />
+      <path
+        d="M24.6 4a.6.6 0 0 1 0 .8L22.5 7l2.2 2.2a.6.6 0 0 1-.8.8L21.7 7.8l-2.2 2.2a.6.6 0 0 1-.8-.8L20.8 7l-2.2-2.2a.6.6 0 0 1 .8-.8l2.2 2.2L23.8 4a.6.6 0 0 1 .8 0Z"
+        fill="#FFFFFF"
+      />
+      <path
+        d="M12.7 4.1a.7.7 0 0 1 .1.8l-4.2 4.9a.8.8 0 0 1-.3.2.7.7 0 0 1-.7-.1L5.4 7.7a.6.6 0 0 1 .8-.8L8 8.6l3.8-4.5a.7.7 0 0 1 .9 0Z"
+        fill="#0066FF"
+      />
+    </svg>
+  )
 }
 
 export default function Signup() {
@@ -189,16 +211,6 @@ export default function Signup() {
               </p>
             </div>
 
-            <div className="space-y-3 text-center text-base">
-              <a className="font-medium text-[#16803c] underline" href="/privacy-policy">
-                Privacy Policy
-              </a>
-              <span aria-hidden="true" className="px-2 text-[#737b75]">·</span>
-              <a className="font-medium text-[#16803c] underline" href="/terms-of-use">
-                Terms of Use
-              </a>
-            </div>
-
             <label className="flex items-start gap-3 rounded-xl border border-[#e3e8e4] p-4 text-base leading-7 text-[#59635d]">
               <input
                 checked={policyAccepted}
@@ -248,17 +260,17 @@ export default function Signup() {
             {step === "eligibility" ? (
               <form className="space-y-6" onSubmit={continueToAccount}>
                 <div className="space-y-2">
-                  <Label className="text-[13px] font-medium" htmlFor="country">Country of residence</Label>
+                  <Label className="text-[15px] font-semibold" htmlFor="country">Country of residence</Label>
                   <CountrySelect country={country} onCountryChange={setCountry} />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[13px] font-medium">Date of birth</Label>
+                  <Label className="text-[15px] font-semibold">Date of birth</Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         aria-label="Choose your date of birth"
-                        className={`h-[48px] min-h-[48px] box-border w-full justify-start rounded-xl border border-[#dfe5e1] bg-white px-3 text-left text-sm font-normal shadow-none hover:bg-[#fafcfb] ${birthDate ? "text-[#202522]" : "text-[#8b938e]"
+                        className={`h-[48px] min-h-[48px] box-border w-full justify-start rounded-xl border border-[#dfe5e1] bg-white px-3 text-left text-base font-normal shadow-none hover:bg-[#fafcfb] ${birthDate ? "text-[#202522]" : "text-[#8b938e]"
                           }`}
                         type="button"
                         variant="outline"
@@ -279,9 +291,19 @@ export default function Signup() {
                       />
                     </PopoverContent>
                   </Popover>
-                  <p className="text-sm leading-6 text-[#858d88] text-center">
-                    This shows a preliminary age group; it does not verify your age or parental consent.
-                  </p>
+                  <details className="group text-[#858d88]">
+                    <summary className="flex cursor-pointer list-none items-center justify-center gap-1.5 py-1 text-xs leading-5 hover:text-[#59635d]">
+                      <Info aria-hidden="true" className="size-3.5" />
+                      <span>About age and consent</span>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className="size-3.5 transition-transform group-open:rotate-180"
+                      />
+                    </summary>
+                    <p className="mx-auto max-w-sm px-2 pb-2 text-center text-xs leading-5">
+                      Your age group is preliminary; this does not verify your age or parental consent.
+                    </p>
+                  </details>
                 </div>
 
                 {feedback?.type === "error" ? (
@@ -313,7 +335,7 @@ export default function Signup() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[13px] font-medium" htmlFor="username">Username</Label>
+                  <Label className="text-[15px] font-semibold" htmlFor="username">Username</Label>
                   <div className="relative">
                     <UserRound aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#89928c]" />
                     <Input
@@ -332,7 +354,7 @@ export default function Signup() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[13px] font-medium" htmlFor="email">Email</Label>
+                  <Label className="text-[15px] font-semibold" htmlFor="email">Email</Label>
                   <div className="relative">
                     <Mail aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#89928c]" />
                     <Input
@@ -350,7 +372,7 @@ export default function Signup() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-[13px] font-medium" htmlFor="password">Password</Label>
+                  <Label className="text-[15px] font-semibold" htmlFor="password">Password</Label>
                   <div className="relative">
                     <LockKeyhole aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#89928c]" />
                     <Input
@@ -416,8 +438,8 @@ export default function Signup() {
             )}
 
             {step !== "consent" ? (
-              <p className="text-center text-base leading-7 text-[#737b75]">
-                Having trouble signing up?{" "}
+              <p className="mt-4 text-center text-base leading-7 text-[#737b75]">
+                Trouble signing up?{" "}
                 <a
                   className="font-medium text-[#16803c] underline hover:text-[#126d34]"
                   href="mailto:support-aster@tenzsoft.app?subject=Account%20creation%20help"
@@ -437,7 +459,16 @@ export default function Signup() {
           </>
         )}
 
-        {!complete && step === "consent" ? <PrivacyPreferencesDialog /> : null}
+        {!complete && step === "consent" ? (
+          <a
+            className="mt-6 inline-flex self-center items-center gap-2 rounded-lg text-sm font-medium text-[#16803c] underline transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16803c]"
+            href="/privacy-preferences"
+            aria-label="Your Privacy Choices"
+          >
+            <PrivacyChoicesIcon />
+            <span>Your Privacy Choices</span>
+          </a>
+        ) : null}
         {!complete && step !== "consent" ? (
           <p className="mt-6 text-center text-base leading-7 text-[#737b75]">
             Already have an account?{" "}

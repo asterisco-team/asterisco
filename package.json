@@ -1,12 +1,15 @@
 {
   "name": "web-register",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "commit:apply": "python scripts/commit_agent_bridge.py apply",
+    "commit:result": "python scripts/commit_agent_bridge.py result",
+    "commit:suggest": "python scripts/commit_agent_bridge.py prompt",
     "preview": "vite preview",
     "depcheck": "depcheck",
     "knip": "knip"

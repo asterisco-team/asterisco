@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
 """
-bump_version.py v3 - INTELIGENTE, baseado no DIFF, nao no commit.
-Tu NAO precisas de saber escrever "feat:" ou "fix:".
-Escreve o commit como quiseres: "atualizar coisas" ja chega.
+bump_version.py v4 - usa uma recomendacao explicita do agente ou, sem ela, analisa o DIFF.
 
-Como ele decide (olha para o que mudou de verdade):
+Como decide:
 1. [reset-version] no commit OU reset=true no Actions -> 0.0.0
-2. MAJOR (quebra) se:
+2. O trailer Version-Bump: patch|minor|major tem prioridade; vence o bump mais forte
+   declarado nos commits desde a ultima tag. Version-Bump: auto usa o fallback abaixo.
+3. Sem trailer, usa as regras estruturais existentes:
+   MAJOR (quebra) se:
    - Apagaste um arquivo em src/
    - Removeste um export (ex: export function Login foi apagado)
    - Subiste uma dependencia maior (ex: react 19 -> 20) no package.json
-3. MINOR (coisa nova) se:
+   MINOR (coisa nova) se:
    - Criaste um arquivo novo em src/
    - Adicionaste um export novo
    - Adicionaste uma dependencia nova no package.json
-4. PATCH (resto) se:
+   PATCH (resto) se:
    - So mudaste linhas dentro de arquivos que ja existiam
    - So mudaste README, CSS, texto, etc.
 
-Nao depende da tua mensagem de commit. Depende do codigo.
+Sem trailer, a decisao automatica depende do diff; com trailer, usa a recomendacao explicita.
 """
 
 import json
@@ -26,6 +27,11 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+if __package__:
+    from .release_recommendation import version_bump_from_messages
+else:
+    from release_recommendation import version_bump_from_messages
 
 ROOT = Path(__file__).resolve().parent.parent
 PKG_PATH = ROOT / "package.json"
@@ -45,8 +51,8 @@ def get_last_tag():
 def get_commits_log():
     tag = get_last_tag()
     if tag:
-        return run_git(["log", f"{tag}..HEAD", "--pretty=%B"])
-    return run_git(["log", "--pretty=%B"])
+        return run_git(["log", f"{tag}..HEAD", "--format=%B%x00"])
+    return run_git(["log", "--format=%B%x00"])
 
 def get_changed_files():
     tag = get_last_tag()
@@ -99,6 +105,11 @@ def decide_by_diff():
     print(f"[version] Arquivos novos: {added}")
     print(f"[version] Arquivos apagados: {deleted}")
     print(f"[version] Arquivos alterados: {modified}")
+
+    agent_bump = version_bump_from_messages(get_commits_log())
+    if agent_bump:
+        print(f"[version] Version-Bump trailer: {agent_bump}")
+        return agent_bump
 
     # 1. MAJOR: apagou arquivo em src/
     src_deleted = [f for f in deleted if f.startswith("src/")]
@@ -183,12 +194,24 @@ def save_version(new_version: str):
     VERSION_JS_PATH.write_text(f'// Gerado automaticamente por scripts/bump_version.py\n// Nao edites a mao.\nexport const APP_VERSION = "{new_version}";\n', encoding="utf-8")
     if README_PATH.exists():
         readme = README_PATH.read_text(encoding="utf-8")
-        if "Versão atual:" in readme:
-            readme = re.sub(r"Versão atual:.*", f"Versão atual: {new_version}", readme)
-        elif "Versao atual:" in readme:
-            readme = re.sub(r"Versao atual:.*", f"Versao atual: {new_version}", readme)
+        version_labels = ("Current version:", "Versão atual:", "Versao atual:")
+        version_label = next(
+            (
+                label for label in version_labels
+                if re.search(rf"^{re.escape(label)}", readme, flags=re.MULTILINE)
+            ),
+            None,
+        )
+        if version_label:
+            readme = re.sub(
+                rf"^{re.escape(version_label)}.*$",
+                f"{version_label} {new_version}",
+                readme,
+                count=1,
+                flags=re.MULTILINE,
+            )
         else:
-            readme = f"Versão atual: {new_version}\n\n" + readme
+            readme = f"Current version: {new_version}\n\n" + readme
         README_PATH.write_text(readme, encoding="utf-8")
     print(f"[version] Salvo: {new_version}")
 
@@ -217,7 +240,11 @@ def main():
         print("NEW_VERSION=0.0.0")
         return
 
-    kind = decide_by_diff()
+    try:
+        kind = decide_by_diff()
+    except ValueError as exc:
+        print(f"[version] ERROR: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
     new_version = bump(current, kind)
     print(f"[version] Decisao: {kind} | {current} -> {new_version}")
     save_version(new_version)

@@ -2,6 +2,7 @@
 """
 commit_helper.py v4 - HEURISTICA, SEMPRE en-US, SEMPRE COM SUGESTAO.
 Sem IA. So Python local.
+Preserva o corpo e o trailer Version-Bump fornecidos por um agente, validando o trailer.
 
 Regra fixa: commits SEMPRE em en-US.
 - Tu escreves em portugues: "mexi no login" -> ele grava "feat(auth): add Login component"
@@ -20,6 +21,17 @@ import subprocess
 import sys
 from pathlib import Path
 from collections import Counter
+
+if __package__:
+    from .release_recommendation import (
+        has_version_bump_trailer,
+        version_bump_from_messages,
+    )
+else:
+    from release_recommendation import (
+        has_version_bump_trailer,
+        version_bump_from_messages,
+    )
 
 # --- Dicionario PT -> en-US (as frases que tu mais usas) ---
 PT_TO_EN_US = [
@@ -227,21 +239,49 @@ def build_suggestions(raw_msg: str):
     primary = f"{typ}: {desc}"
     return primary, [primary, f"{typ}: update {n} files across {scope_list}", f"split into 2 commits: 1) {typ}({unique[0]}): ...  2) {typ}({unique[1]}): ..."], 65, f"2 areas ({scope_list}) - generic en-US + split suggestion"
 
+def split_commit_message(content: str):
+    lines = [line.rstrip() for line in content.splitlines() if not line.lstrip().startswith("#")]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if not lines:
+        return "", ""
+    return lines[0].strip(), "\n".join(lines[1:]).strip()
+
+def write_commit_message(msg_file: Path, title: str, body: str, comments: str = ""):
+    parts = [title]
+    if body:
+        parts.append(body)
+    if comments:
+        parts.append(comments)
+    msg_file.write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+
 def main():
     if len(sys.argv) >= 2 and Path(sys.argv[1]).exists() and "COMMIT_EDITMSG" in sys.argv[1]:
         msg_file = Path(sys.argv[1])
         content = msg_file.read_text(encoding="utf-8", errors="ignore")
-        lines = [l for l in content.splitlines() if not l.strip().startswith("#")]
-        raw_msg = " ".join(lines).strip()
-        if not raw_msg or raw_msg.lower().startswith("merge") or "[skip version]" in raw_msg or "[reset-version]" in raw_msg:
+        raw_title, body = split_commit_message(content)
+        full_message = "\n\n".join(part for part in (raw_title, body) if part)
+        if not raw_title:
             return
-        primary, suggestions, conf, motivo = build_suggestions(raw_msg)
+        try:
+            version_bump_from_messages(full_message)
+        except ValueError as exc:
+            print(f"[commit] ERROR: {exc}", file=sys.stderr)
+            raise SystemExit(2) from exc
+        if raw_title.lower().startswith("merge") or "[skip version]" in full_message.lower() or "[reset-version]" in full_message.lower():
+            return
+        if not has_version_bump_trailer(full_message):
+            body = "\n\n".join(part for part in (body, "Version-Bump: auto") if part)
+        primary, suggestions, conf, motivo = build_suggestions(raw_title)
         if conf >= 80:
-            msg_file.write_text(primary + "\n", encoding="utf-8")
-            print(f"[commit] Fixed to en-US ({conf}% - {motivo}): '{raw_msg}' -> '{primary}'")
+            write_commit_message(msg_file, primary, body)
+            print(f"[commit] Fixed to en-US ({conf}% - {motivo}): '{raw_title}' -> '{primary}'")
         else:
             comment = "\n".join([f"# Suggestion {i+1} (en-US): {s}" for i, s in enumerate(suggestions)])
-            msg_file.write_text(raw_msg + "\n\n# --- Auto suggestions in en-US (copy one) ---\n" + comment + f"\n# Confidence: {conf}% - {motivo}\n", encoding="utf-8")
+            comment += f"\n# Confidence: {conf}% - {motivo}"
+            write_commit_message(msg_file, raw_title, body, "# --- Auto suggestions in en-US (copy one) ---\n" + comment)
             print(f"[commit] Low confidence {conf}% - {motivo}. Not auto-fixed.")
             print("[commit] Suggestions in en-US (also in editor):")
             for i, s in enumerate(suggestions, 1):

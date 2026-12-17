@@ -1,8 +1,9 @@
 {
-  "mode": "inteligente - baseado no DIFF, nao na mensagem de commit",
+  "mode": "hibrido - recomendacao explicita do agente, com fallback baseado no DIFF",
   "script": "scripts/bump_version.py (Python)",
   "tu_escreves_commit_como_quiseres": true,
   "commits_sempre_em": "en-US",
+  "agent_handoff": "The commit hook adds Version-Bump: auto when missing; auto uses the structural fallback. Replace it with patch|minor|major for an explicit agent recommendation. The strongest explicit bump since the last tag wins; invalid values stop the workflow.",
   "regras": {
     "reset": "[reset-version] no commit OU reset=true no Actions -> 0.0.0",
     "major": "Apagaste arquivo em src/ OU removeste um export OU subiste versao maior de dependencia",
