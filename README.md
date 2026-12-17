@@ -1,6 +1,6 @@
 # Asterisco Web Registration
 
-Current version: 0.0.0
+Current version: 0.1.0
 
 The Asterisco web app is the public entry point for creating and managing accounts for the Asterisco multimedia platform. It includes a landing page and account flows for signup, email confirmation, and password reset, along with privacy and account-management pages.
 
